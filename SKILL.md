@@ -1,9 +1,9 @@
 ---
 name: fstack-agent
-description: "Tient la documentation de contexte d'un projet vraie et courte d'une session à l'autre, quel que soit son type ou sa taille, pour Hermes Agent, OpenClaw et Codex. Six modes : init installe la convention, planifier écrit un plan sourcé qui porte sa propre reprise, cloture range la session avant un redémarrage de contexte, relance dit où on en était, audit vérifie AGENTS.md et CLAUDE.md contre le code, migrer remet une ancienne convention à jour. Trois piliers CODEMAP.md, TODOS.md et CHANGELOG.md, plus docs/ et archives/, réglés par le bloc contexte:convention, et la mémoire propre à l'agent rangée à chaque clôture. Se déclenche sur : clôture, fin de session, reprends, où on en était, fais un plan, planifie, audite le AGENTS.md, la doc gonfle, TODOS est trop long, archive ce qui est obsolète, doc vivante, migrer la convention. Pas pour rédiger ou corriger un texte, c'est style-redaction."
+description: "Keeps a project's context docs true and short from one session to the next, whatever its type or size, for Hermes Agent, OpenClaw and Codex. Six modes: setup installs the convention, plan writes a sourced plan that carries its own resume, debrief wraps up the session before a context reset, brief says where we left off, check tests AGENTS.md and CLAUDE.md against the code, upgrade brings an old convention up to date. Three pillars CODEMAP.md, TODOS.md and CHANGELOG.md, plus docs/ and archives/, set by the contexte:convention block, and the agent's own memory tidied at each debrief. Triggers on: wrap up, end of session, debrief, resume, where were we, brief me, make a plan, plan this, check the AGENTS.md, the docs are bloating, TODOS is too long, archive what is stale, living docs, upgrade the convention. Not for writing or editing prose, that is style-redaction."
 license: MIT
 platforms: [linux, macos, windows]
-version: 1.0.0-rc.4
+version: 1.0.0-rc.5
 author: fullya99
 metadata:
   hermes:
@@ -12,145 +12,144 @@ metadata:
 
 # fstack-agent
 
-> Le dépôt seul doit suffire à reprendre le travail. Ce qui ne vit que dans la conversation n'existe pas.
+> The repo alone must be enough to resume work. What only lives in the conversation does not exist.
 
-Tu tournes en continu, mais ta session se remet à zéro. Ce qui n'est pas écrit avant ce moment-là
-n'existe plus après. Charge d'abord le skill de style avant d'écrire, `style-redaction-agent` ou
-`style-redaction`. S'il manque : ton direct, aucun tiret cadratin, aucun point-virgule, langue de
-la prose du projet.
+You run continuously, but your session resets. What is not written before that moment does not
+exist after it. Load the style skill before writing, `style-redaction-agent` or `style-redaction`.
+If it is missing: direct tone, no em dash, no semicolon, the project's prose language.
 
-## Le socle
+## The base
 
-- Trois piliers à la racine : `CODEMAP.md` (où), `TODOS.md` (maintenant), `CHANGELOG.md` (ce qui a changé).
-- `CLAUDE.md` ou `AGENTS.md` porte ce qui est vrai tout le temps, court, sans état ni récit.
-- `docs/` ne contient que du vrai. `archives/` absorbe le reste, avec un en-tête, et ne se lit jamais comme source de vérité.
-- Le bloc `contexte:convention` (`version: 5`), dans `CODEMAP.md`, déclare les chemins réels, le profil et les seuils.
-- Devant chaque ligne, demande : qui est propriétaire de cette phrase ?
+- Three pillars at the root: `CODEMAP.md` (where), `TODOS.md` (now), `CHANGELOG.md` (what changed).
+- `CLAUDE.md` or `AGENTS.md` holds what is always true, short, with no state and no narrative.
+- `docs/` only holds what is true. `archives/` absorbs the rest, with a header, and is never read as a source of truth.
+- The `contexte:convention` block (`version: 5`), in `CODEMAP.md`, declares the real paths, the profile and the thresholds.
+- In front of every line, ask: who owns this sentence?
 
-## Choisir le mode
+## Choose the mode
 
-Chez Hermes, le skill s'invoque par `/fstack-agent <mode>`. Chez Codex, par `$fstack-agent`
-suivi du mode. Chez OpenClaw, par son nom dans la demande. Sans mode donné, l'intention décide.
-Lis le fichier du mode en entier, lui seul, avant le premier geste du mode : sans lui, tu joues la
-procédure de mémoire, et une passe mesurée le 2026-11-02 a lancé le contrôle de clôture avant de l'avoir ouvert.
+In Hermes, the skill is invoked with `/fstack-agent <mode>`. In Codex, with `$fstack-agent`
+followed by the mode. In OpenClaw, by name in the request. Without a given mode, the intent decides.
+Read the mode's file in full, that file only, before the mode's first move: without it, you play
+the procedure from memory, and a pass measured on 2026-11-02 ran the debrief check before having opened it.
 
-| Mode | Intention | Lire |
+| Mode | Intent | Read |
 |---|---|---|
-| init | installer la convention, le kit manque | `references/MODE-INIT.md` |
-| cloture | fin de session, avant un redémarrage de contexte, la doc gonfle | `references/MODE-CLOTURE.md` |
-| relance | début de session, où on en était, prompt de redémarrage générique | `references/MODE-RELANCE.md` |
-| planifier | faire un plan, cadrer une idée | `references/MODE-PLANIFIER.md` |
-| audit | `CLAUDE.md` ou `AGENTS.md` trop long ou faux | `references/MODE-AUDIT.md` |
-| migrer | remettre une ancienne convention à jour | `references/MODE-MIGRER.md` |
+| setup | install the convention, the kit is missing | `references/MODE-SETUP.md` |
+| debrief | end of session, before a context reset, the docs are bloating | `references/MODE-DEBRIEF.md` |
+| brief | start of session, where we left off, generic restart prompt | `references/MODE-BRIEF.md` |
+| plan | make a plan, frame an idea | `references/MODE-PLAN.md` |
+| check | `CLAUDE.md` or `AGENTS.md` too long or wrong | `references/MODE-CHECK.md` |
+| upgrade | bring an old convention up to date | `references/MODE-UPGRADE.md` |
 
-Pas ce skill : rédiger ou corriger un texte, c'est le skill de style. Ajouter une fonction ou
-corriger un bug ne demande aucun mode. Un `CLAUDE.md` à réécrire de zéro sans audit passe par `references/BUDGET.md`.
+Not this skill: writing or fixing a text, that is the style skill. Adding a feature or fixing a
+bug needs no mode. A `CLAUDE.md` to rewrite from scratch without a check goes through `references/BUDGET.md`.
 
-## Résoudre `$SKILL`, une fois par session
+## Resolve `$SKILL`, once per session
 
-Les scripts vivent dans le skill, pas dans le projet. Tu travailles depuis le projet, donc un chemin
-relatif ne résout pas. Résous le chemin avant le premier appel :
+The scripts live in the skill, not in the project. You work from the project, so a relative path
+does not resolve. Resolve the path before the first call:
 
 ```bash
-ANCETRES="$(d="$PWD"; while [ "$d" != "/" ]; do echo "$d/.agents/skills/fstack-agent"; d="$(dirname "$d")"; done)"
+ANCESTORS="$(d="$PWD"; while [ "$d" != "/" ]; do echo "$d/.agents/skills/fstack-agent"; d="$(dirname "$d")"; done)"
 
 SKILL="$(for d in \
   $(find "$HOME/.hermes/skills" "$HOME/.openclaw" -maxdepth 4 -type d -name fstack-agent 2>/dev/null) \
   $(find skills -maxdepth 2 -type d -name fstack-agent 2>/dev/null) \
-  $ANCETRES \
+  $ANCESTORS \
   "$HOME/.codex/skills/fstack-agent" "$HOME/.agents/skills/fstack-agent" \
   "$HOME/.claude/skills/fstack-agent"; do
   [ -f "$d/scripts/ctx-audit.sh" ] && echo "$d" && break
 done)"
-[ -n "$SKILL" ] || echo "skill introuvable, fais les etapes a la main sans le script"
+[ -n "$SKILL" ] || echo "skill not found, do the steps by hand without the script"
 ```
 
-Observable : `$SKILL` pointe un dossier qui contient `scripts/ctx-audit.sh`. Le premier `find` couvre
-Hermes et OpenClaw, le second un workspace déplacé, `$ANCETRES` Codex. L'ordre : `references/RESOLUTION.md`.
+Observable: `$SKILL` points to a folder that contains `scripts/ctx-audit.sh`. The first `find` covers
+Hermes and OpenClaw, the second a moved workspace, `$ANCESTORS` Codex. The order: `references/RESOLUTION.md`.
 
-## Après un compactage
+## After a compaction
 
-Un fichier de mode lu n'est plus qu'un résumé une fois le contexte compacté. Un mode en cours se
-poursuit en relisant son fichier `references/MODE-*.md`, jamais de mémoire.
+A mode file that was read is now just a summary once the context is compacted. A mode in progress
+continues by rereading its `references/MODE-*.md` file, never from memory.
 
-## Ta mémoire d'agent
+## Your agent memory
 
-Ta mémoire est réinjectée à chaque appel, et rien ne la purge tout seul. Un fait faux te trompe à
-chaque session sans bruit. La clôture te la fait relire en entier. Chaque phrase a un propriétaire
-et un seul :
+Your memory is reinjected on every call, and nothing purges it by itself. A false fact misleads you
+on every session, silently. The debrief makes you reread all of it. Each sentence has one owner,
+and only one:
 
-| Ce que tu viens d'apprendre | Où ça va |
+| What you just learned | Where it goes |
 |---|---|
-| un fait sur ce projet, une décision, une règle du projet | le dépôt : carte, fiche, ADR, `CLAUDE.md` ou `AGENTS.md` |
-| une préférence durable de l'utilisateur, valable partout | `USER.md` |
-| un fait durable sur la machine, les accès, les pièges | `MEMORY.md` |
-| qui tu es, ton ton, tes refus | `SOUL.md`, sur demande explicite seulement |
+| a fact about this project, a decision, a project rule | the repo: map, page, ADR, `CLAUDE.md` or `AGENTS.md` |
+| a lasting user preference, valid everywhere | `USER.md` |
+| a lasting fact about the machine, access, pitfalls | `MEMORY.md` |
+| who you are, your tone, your refusals | `SOUL.md`, on explicit request only |
 
-`MEMORY.md`, `USER.md` et `SOUL.md` vivent hors du dépôt et ne s'y commitent jamais. Aucun fait de
-projet ne s'écrit dans `MEMORY.md`. Détail, passes de purge et ménage de tes skills dans
-`references/MEMOIRE-AGENT.md`. Sans aucune de ces bases sur la machine, fais la partie projet, dis
-que tu sautes la partie mémoire et n'invente pas de chemins.
+`MEMORY.md`, `USER.md` and `SOUL.md` live outside the repo and are never committed there. No
+project fact is written in `MEMORY.md`. Details, purge passes and tidying of your skills in
+`references/AGENT-MEMORY.md`. With none of these files on the machine, do the project part, say
+you are skipping the memory part and do not invent paths.
 
-## Orchestrer
+## Orchestrate
 
-La session principale cadre, arbitre et valide. Tout ce qui se délègue part au rôle le moins cher
-qui tient son critère de fin : `explorateur`, `controleur`, `executant`, `developpeur`, `chercheur`,
-`expert`, `relecteur`. Confie-le aux sous-agents de la plateforme s'il y en a, sinon découpe en
-étapes vérifiées une à une. Rôles, critères et brief dans `references/DELEGATION.md`.
+The main session frames, arbitrates and validates. Everything that can be delegated goes to the
+cheapest role that meets its done criterion: `explorer`, `tester`, `runner`, `builder`,
+`researcher`, `expert`, `reviewer`. Hand it to the platform's sub-agents if there are any,
+otherwise split into steps checked one by one. Roles, criteria and brief in `references/DELEGATION.md`.
 
 ## Invariants
 
-- Rien de vrai ne se perd. Ce qui sort d'une surface part dans `archives/` avec sa raison, jamais en suppression silencieuse.
-- Aucun commit ni push sans l'opérateur, aucun secret dans un fichier tracké.
-- `archives/` ne se lit que par `ctx-archeo.sh`.
-- Un outil de recherche externe accélère, il n'est jamais un prérequis.
-- Aucune doc écrite depuis une supposition, aucune affirmation connue fausse laissée pour plus tard.
-- Ne touche pas à `SOUL.md` de ta propre initiative, ne supprime pas un skill ou un pan de mémoire sans le dire.
-- La langue suit le skill de style, sinon celle déclarée par le bloc `contexte:convention`.
+- Nothing true is lost. What leaves a surface goes to `archives/` with its reason, never a silent deletion.
+- No commit or push without the operator, no secret in a tracked file.
+- `archives/` is only read through `ctx-archaeology.sh`.
+- An external search tool speeds things up, it is never a prerequisite.
+- No doc written from an assumption, no known false claim left for later.
+- Do not touch `SOUL.md` on your own initiative, do not delete a skill or a piece of memory without saying so.
+- The language follows the style skill, otherwise the one declared by the `contexte:convention` block.
 
-## Références
+## References
 
-| Fichier | Quand le lire |
+| File | When to read it |
 |---|---|
-| `references/MODE-*.md` | un fichier par mode, celui du tableau ci-dessus |
-| `references/MEMOIRE-AGENT.md` | clôture : où va quoi entre le dépôt et ta mémoire, ménage de tes skills |
-| `references/DELEGATION.md` | déléguer à un rôle, ou découper en étapes sans sous-agents |
-| `references/MULTI-DEPOTS.md` | parent à sous-modules, plusieurs dépôts |
-| `references/MEMOIRE-AUTO.md` | le projet est aussi travaillé avec Claude Code, drainer sa mémoire automatique |
-| `references/CONVENTION.md` | spécification des trois piliers et propriétaire de chaque savoir |
-| `references/CONFIG-PROJET.md` | chaque clé du bloc `contexte:convention`, défaut et exemple |
-| `references/BUDGET.md` | seuils, geste par fichier qui déborde, `CLAUDE.md` sans audit |
-| `references/ZONES.md` | un répertoire mérite sa carte |
-| `references/DOCS-SYSTEM.md` | organisation de `docs/`, ADR, index |
-| `references/ARCHIVAGE.md` | archiver, corriger ou supprimer, rotation des journaux |
-| `references/PROFILS-PROJETS.md` | adapter la convention au type de projet |
-| `references/HANDOFF.md` | test « prêt pour un contexte neuf » |
-| `references/RESOLUTION.md` | la boucle `$SKILL` rend vide ou la mauvaise version |
-| `references/plan/PLAN.md` | rédiger un plan, ossature et format d'une tâche |
-| `references/plan/EXECUTION.md` | exécuter un plan, équipe et délégation selon la plateforme |
-| `references/plan/PROMPT.md` | un bloc à coller dans une session neuve, si on le demande |
-| `references/plan/RECHERCHE.md` | phase de recherche d'un plan |
-| `references/plan/TYPES-DE-PLAN.md` | triage, sections propres à chaque type |
-| `references/audit-md/les-quatre-etages.md` | choisir où sort un bloc de `CLAUDE.md` |
-| `references/audit-md/criteres-classement.md` | trancher un cas limite de classement |
-| `references/audit-md/anti-patterns.md` | justifier une suppression |
-| `references/audit-md/modeles.md` | gabarit de fichier racine et de fiche |
-| `references/audit-md/fichiers-agents.md` | le dépôt déclare des sous-agents |
-| `references/audit-md/memoire-de-l-agent.md` | une ligne de ta mémoire touche au sujet audité |
-| `templates/` | gabarits des piliers, zones, ADR et du plan |
+| `references/MODE-*.md` | one file per mode, the one in the table above |
+| `references/AGENT-MEMORY.md` | debrief: what goes where between the repo and your memory, tidying your skills |
+| `references/DELEGATION.md` | delegate to a role, or split into steps without sub-agents |
+| `references/MULTI-REPO.md` | parent with submodules, several repos |
+| `references/AUTO-MEMORY.md` | the project is also worked on with Claude Code, drain its automatic memory |
+| `references/CONVENTION.md` | specification of the three pillars and the owner of each piece of knowledge |
+| `references/PROJECT-CONFIG.md` | each key of the `contexte:convention` block, default and example |
+| `references/BUDGET.md` | thresholds, the move for each file that overflows, `CLAUDE.md` without a check |
+| `references/ZONES.md` | when a directory deserves its map |
+| `references/DOCS-SYSTEM.md` | organization of `docs/`, ADRs, index |
+| `references/ARCHIVING.md` | archive, correct or delete, log rotation |
+| `references/PROJECT-PROFILES.md` | adapt the convention to the project type |
+| `references/HANDOFF.md` | the "ready for a fresh context" test |
+| `references/RESOLUTION.md` | the `$SKILL` loop returns empty or the wrong version |
+| `references/plan/PLAN.md` | write a plan, skeleton and task format |
+| `references/plan/EXECUTION.md` | execute a plan, team and delegation by platform |
+| `references/plan/PROMPT.md` | a block to paste into a fresh session, if asked |
+| `references/plan/RESEARCH.md` | research phase of a plan |
+| `references/plan/PLAN-TYPES.md` | triage, sections specific to each type |
+| `references/audit-md/four-layers.md` | choose where a `CLAUDE.md` block goes |
+| `references/audit-md/ranking-criteria.md` | settle a borderline ranking case |
+| `references/audit-md/anti-patterns.md` | justify a deletion |
+| `references/audit-md/templates.md` | template for a root file and a page |
+| `references/audit-md/agent-files.md` | the repo declares sub-agents |
+| `references/audit-md/agent-memory.md` | a line of your memory touches the audited subject |
+| `templates/` | templates for the pillars, zones, ADRs and the plan |
 
 ## Scripts
 
-Tous s'appellent par `bash "$SKILL/scripts/<nom>"`.
+All are called with `bash "$SKILL/scripts/<name>"`.
 
-| Script | Rôle |
+| Script | Role |
 |---|---|
-| `ctx-init.sh` | détecte le terrain, crée ce qui manque sans rien écraser |
-| `ctx-audit.sh` | mesure les surfaces et contrôle la convention |
-| `ctx-rotation.sh` | fait tourner les journaux |
-| `ctx-archive.sh` | déplace un fichier vers `archives/` avec son en-tête |
-| `ctx-archeo.sh` | seule porte de lecture de `archives/` |
-| `ctx-migrer.sh` | simule puis applique le passage en version 5 |
-| `ctx-verite.sh` | confronte la doc au code |
-| `ctx-commun.sh` | fonctions partagées, ne s'appelle pas seul |
-| `verif-refs.sh`, `verif-agents.sh` | références mortes, déclarations d'agents |
+| `ctx-init.sh` | detects the terrain, creates what is missing without overwriting anything |
+| `ctx-audit.sh` | measures the surfaces and checks the convention |
+| `ctx-rotation.sh` | rotates the logs |
+| `ctx-archive.sh` | moves a file to `archives/` with its header |
+| `ctx-archaeology.sh` | the only door for reading `archives/` |
+| `ctx-upgrade.sh` | simulates then applies the move to version 5 |
+| `ctx-truth.sh` | checks the docs against the code |
+| `ctx-common.sh` | shared functions, not called on its own |
+| `check-refs.sh`, `check-agents.sh` | dead references, agent declarations |

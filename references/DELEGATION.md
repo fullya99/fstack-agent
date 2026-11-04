@@ -1,101 +1,99 @@
-# Déléguer par rôles
+# Delegating by roles
 
-La session principale orchestre. Elle garde le cadrage, l'arbitrage, la décision irréversible et
-la validation. Le reste se confie à un rôle, lecture comprise. Valable pour tout projet et tout
-langage.
+The main session orchestrates. It keeps the framing, the arbitration, the irreversible decision
+and the validation. The rest goes to a role, reading included. Valid for any project and any
+language.
 
-Un rôle n'est pas un agent installé. C'est un travail avec son critère de fin. Quand la plateforme
-a des sous-agents, tu le confies à l'un d'eux, avec le brief plus bas. Quand elle n'en a pas, tu le
-tiens toi-même comme une étape à part, et tu vérifies son critère avant de passer à la suivante.
-Hermes expose `delegate_task`, OpenClaw n'a pas d'outil de délégation documenté officiellement à ce
-jour, Codex dépend de sa version. Regarde ce que ta session offre avant de choisir.
+A role is not an installed agent. It is a piece of work with its end criterion. When the platform
+has sub-agents, you hand it to one of them, with the brief below. When it has none, you hold it
+yourself as a separate step, and you check its criterion before moving to the next one.
+Hermes exposes `delegate_task`, OpenClaw has no officially documented delegation tool as of today,
+Codex depends on its version. Look at what your session offers before choosing.
 
-## Les rôles
+## The roles
 
-| Rôle | Poids du modèle | Outils | Pour |
+| Role | Model weight | Tools | For |
 |---|---|---|---|
-| `explorateur` | léger | lecture et Bash | trouver, lire, inventorier, compter, résumer un fichier borné |
-| `controleur` | léger | lecture et Bash | lancer tests, linters et scripts de contrôle, rendre la sortie brute |
-| `executant` | intermédiaire | tous | geste mécanique déjà décidé : renommage, patch fourni, régénération |
-| `developpeur` | intermédiaire | tous | implémenter un changement cadré, avec ses tests et sa doc |
-| `chercheur` | intermédiaire | web, lecture et outils de recherche de la session | information externe, sourcée et datée |
-| `expert` | le plus capable disponible | tous | cause racine inconnue, migration, sécurité, code délicat |
-| `relecteur` | le plus capable disponible | sans écriture, Bash pour lancer des contrôles seulement | relecture adversariale d'un diff contre ses critères, toujours neuf |
+| `explorer` | light | read and Bash | find, read, inventory, count, summarize a bounded file |
+| `tester` | light | read and Bash | run tests, linters and check scripts, return the raw output |
+| `runner` | intermediate | all | mechanical action already decided: rename, supplied patch, regeneration |
+| `builder` | intermediate | all | implement a framed change, with its tests and docs |
+| `researcher` | intermediate | web, read and the session's research tools | external information, sourced and dated |
+| `expert` | the most capable available | all | unknown root cause, migration, security, delicate code |
+| `reviewer` | the most capable available | no write, Bash only to run checks | adversarial review of a diff against its criteria, always fresh |
 
-Le poids du modèle est une intention. Le choix du modèle appartient à la plateforme, ces agents
-routent vers plusieurs fournisseurs, et le skill n'en exige aucun.
+The model weight is an intent. The platform owns the choice of model, these agents route to
+several providers, and the skill requires none.
 
-## Choisir
+## Choosing
 
-Le rôle le plus bas qui tient le critère de fin. Un échec repart une fois au cran du dessus, puis
-l'orchestrateur reprend la main. Un modèle plus lourd en sous-agent se demande explicitement, il
-n'est jamais le défaut.
+The lowest role that meets the end criterion. A failure goes up one notch once, then the
+orchestrator takes over again. A heavier model as a sub-agent is requested explicitly, it is never
+the default.
 
-Une sortie d'`explorateur` ou de `controleur` se recoupe avant d'agir : on exige des chemins et des
-chiffres, on relance un `grep` ou un `wc` sur ce qui engage la suite. Un rôle bon marché qui
-enchaîne les tours sur une tâche à plusieurs étapes finit par coûter plus qu'un cran au-dessus :
-le poids léger pour un contrat fermé (trouver, compter, lancer), pas pour une enquête.
+Cross-check an `explorer` or `tester` output before acting: require paths and numbers, rerun a
+`grep` or a `wc` on whatever commits the next step. A cheap role that chains turns on a
+multi-step task ends up costing more than one notch above: the light weight for a closed contract
+(find, count, run), not for an investigation.
 
-## Le brief
+## The brief
 
-Un sous-agent démarre à contexte zéro. Il ne voit ni la conversation, ni le plan, ni les décisions
-déjà prises. Tout ce qu'il doit savoir passe dans le brief, en quatre éléments, dans cet ordre :
+A sub-agent starts with zero context. It sees neither the conversation, nor the plan, nor the
+decisions already made. Everything it must know goes through the brief, in four elements, in this order:
 
-1. La spec : ce qu'on veut, en quelques lignes.
-2. Les chemins exacts : fichiers à lire, fichiers à écrire.
-3. Le critère de fin : une commande qui passe, ou un fait observable.
-4. La consigne « vise court ».
+1. The spec: what we want, in a few lines.
+2. The exact paths: files to read, files to write.
+3. The end criterion: a command that passes, or an observable fact.
+4. The "aim short" instruction.
 
-Un fait que l'orchestrateur a mesuré passe dans le brief avec sa commande et sa date. Sans elles,
-il s'écrit « rapporté » et le rôle le revérifie avant de bâtir dessus.
+A fact the orchestrator measured goes into the brief with its command and date. Without them it
+is written as "reported" and the role rechecks it before building on it.
 
-**Le paquet du relecteur.** Un `git diff` nu ne montre ni les fichiers neufs ni l'état de l'index.
-L'orchestrateur prépare le paquet hors du dépôt et le donne par son chemin :
+**The reviewer's package.** A bare `git diff` shows neither new files nor the index state. The
+orchestrator prepares the package outside the repo and passes it by path:
 
 ```bash
-P=<dossier temporaire>/revue; mkdir -p "$P"
-git status --porcelain > "$P/etat.txt"
+P=<temp folder>/review; mkdir -p "$P"
+git status --porcelain > "$P/state.txt"
 git diff HEAD > "$P/diff.patch"
-# diff --no-index rend 1 des qu'il y a une difference, donc xargs rend 123 sur un paquet correct :
-# ce code ne juge rien, on compte les fichiers du paquet contre etat.txt.
+# diff --no-index returns 1 on any difference, so xargs returns 123 on a correct package:
+# this code judges nothing, count the package files against state.txt.
 git ls-files --others --exclude-standard -z | xargs -0 -r -I{} git diff --no-index /dev/null {} >> "$P/diff.patch"
-git status --porcelain | cksum > "$P/empreinte.txt"   # l'arbre ne bouge plus pendant la revue
-split -b 60000 "$P/diff.patch" "$P/tranche-"           # une lecture plafonne vers 25 000 tokens
+git status --porcelain | cksum > "$P/fingerprint.txt"   # the tree must not move during the review
+split -b 60000 "$P/diff.patch" "$P/slice-"               # a read caps around 25,000 tokens
 ```
 
-Le brief nomme les invariants du projet à vérifier en premier (secrets, écritures distantes,
-codes de retour, ce que `AGENTS.md` ou `CLAUDE.md` interdit), avant la correction générale. À la
-fin, l'empreinte se recalcule : si elle a changé, la revue a porté sur un autre arbre et se rejoue.
+The brief names the project's invariants to check first (secrets, remote writes, exit codes,
+what `AGENTS.md` or `CLAUDE.md` forbids), before the general correctness pass. At the end, the
+fingerprint is recomputed: if it changed, the review covered another tree and is replayed.
 
-Le rapport revient en trois lignes, puis le détail demandé :
+The report comes back in three lines, then the requested detail:
 
 ```
-Fait : <ce qui est terminé>
-Reste : <ce qui n'est pas fait>
-Surpris : <ce que le brief ne prévoyait pas>
+Done: <what is finished>
+Left: <what is not done>
+Surprises: <what the brief did not anticipate>
 ```
 
-## Les limites
+## The limits
 
-- Jamais deux agents sur les mêmes fichiers.
-- Cinq agents en parallèle au plus.
-- Un agent ne lance pas d'agent.
-- Un agent ne commite pas et ne pousse pas.
-- Au-delà d'environ 200 appels d'outils, un agent s'arrête avec un point d'étape.
-- Un agent qui écrit passe par les outils d'édition de la plateforme, jamais par un heredoc ou un
-  `sed -i` en shell.
+- Never two agents on the same files.
+- At most five agents in parallel.
+- An agent does not launch an agent.
+- An agent does not commit and does not push.
+- Beyond about 200 tool calls, an agent stops with a checkpoint.
+- An agent that writes goes through the platform's edit tools, never a heredoc or `sed -i` in the shell.
 
-## Sans sous-agents
+## Without sub-agents
 
-La doctrine devient un découpage en étapes. Chaque étape a son critère de fin, vérifié avant de
-passer à la suivante, et tu tiens les rôles l'un après l'autre. La relecture est la seule étape qui
-ne se rejoue pas dans le même contexte : fais-la dans une session neuve si la plateforme le permet,
-sinon relis le diff à froid, après avoir fermé ce que tu en sais, et cherche ce qui casse.
+The doctrine becomes a split into steps. Each step has its end criterion, checked before moving to
+the next, and you hold the roles one after the other. The review is the only step that does not
+replay in the same context: do it in a fresh session if the platform allows, otherwise reread the
+diff cold, after setting aside what you know about it, and look for what breaks.
 
-## Régler l'effort
+## Setting the effort
 
-Le réglage du modèle et de l'effort de la session principale dépend de la plateforme. Un effort
-élevé sur la session qui orchestre et un modèle plus léger sur les rôles mécaniques est la bonne
-forme, mais le skill ne le règle pas pour toi. Cherche le réglage dans la configuration de ta
-plateforme, et ne retiens aucun identifiant de modèle précis dans un fichier du projet : il se
-périme.
+Setting the model and the effort of the main session depends on the platform. High effort on the
+orchestrating session and a lighter model on the mechanical roles is the right shape, but the
+skill does not set it for you. Look for the setting in your platform's configuration, and keep no
+precise model identifier in a project file: it goes stale.

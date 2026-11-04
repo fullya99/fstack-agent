@@ -1,89 +1,88 @@
-# Exécution du plan
+# Executing the plan
 
-Il n'y a pas de session neuve à ouvrir ni de bloc à coller après un redémarrage de contexte. Le plan s'exécute
-directement, à la suite de son écriture ou dans une reprise plus tard, par une équipe d'agents ou
-tout seul selon ce que la plateforme permet.
+There is no fresh session to open and no block to paste after a context reset. The plan runs
+directly, right after it is written or in a later brief, by a team of agents or by one agent alone
+depending on what the platform allows.
 
-## La section Reprise du plan
+## The plan's Restart notes section
 
-Le plan porte une section « Reprise », à la place du prompt d'exécution de la variante Claude
-Code. Elle contient ce qu'un exécutant doit savoir sans avoir suivi les phases précédentes : le
-chemin du plan lui-même désigné comme source de vérité, les décisions verrouillées restatées en
-clair, ce qu'on ne touche pas, les invariants, la composition de l'équipe et le rôle de chacun, et
-l'étape où on en est.
+The plan carries a "Restart notes" section, in place of the execution prompt of the Claude Code
+variant. It holds what an executor must know without having followed the earlier phases: the path
+of the plan itself named as the source of truth, the locked decisions restated in plain words, what
+is not touched, the invariants, the team's makeup and each member's role, and the step where things
+stand.
 
-Cette section ne se fige pas à l'écriture. Elle se met à jour au fil de l'exécution : l'étape en
-cours avance, un état surprenant s'y note, une décision qui a bougé s'y corrige. Un exécutant qui
-reprend le plan trois jours plus tard la lit en premier et sait où reprendre sans relire tout
-l'historique.
+This section is not frozen at writing. It is updated as execution goes: the current step advances,
+a surprising state is noted in it, a decision that moved is corrected in it. An executor who picks
+up the plan three days later reads it first and knows where to resume without rereading the whole
+history.
 
-## L'équipe
+## The team
 
-Les rôles et leur graduation sont dans `references/DELEGATION.md`. Trois à cinq agents, pas plus. Au-delà, le pilote passe plus de temps à coordonner qu'à avancer.
+Roles and their grading are in `references/DELEGATION.md`. Three to five agents, no more. Beyond
+that, the pilot spends more time coordinating than moving forward.
 
-- **Le pilote.** Séquence les lots, ouvre les portes de vérification, ne code pas lui-même les
-  gros lots pour garder son attention sur l'ordonnancement.
-- **Les implémenteurs.** Un par lot indépendant, chacun démarre sans rien savoir du reste.
-- **Le relecteur.** Contexte frais, il ne voit que le diff produit et les critères de la tâche
-  concernée. Son mandat s'arrête à ce qui casse la correction du code ou une exigence écrite dans
-  le plan. Le style et la préférence personnelle restent hors de son mandat, sinon il en trouve
-  toujours et l'exécution part en sur-ingénierie pour satisfaire des remarques qui ne comptaient
-  pas.
+- **The pilot.** Sequences the batches, opens the verification gates, does not code the big batches
+  itself so as to keep its attention on scheduling.
+- **The implementers.** One per independent batch, each starts knowing nothing of the rest.
+- **The reviewer.** Fresh context, it sees only the diff produced and the criteria of the task
+  concerned. Its mandate stops at what breaks the code's correctness or a requirement written in
+  the plan. Style and personal preference stay outside its mandate, otherwise it always finds some
+  and execution drifts into over-engineering to satisfy remarks that did not matter.
 
-## Chez Hermes, la délégation
+## In Hermes, delegation
 
-L'équipe se demande par `delegate_task`, avec `goal`, `context`, `max_iterations` (50 par défaut),
-`role` (`leaf` ou `orchestrator`) et `background`. Trois sous-agents partent en parallèle par
-défaut, réglable dans la configuration.
+The team is requested through `delegate_task`, with `goal`, `context`, `max_iterations` (50 by
+default), `role` (`leaf` or `orchestrator`) and `background`. Three sub-agents run in parallel by
+default, adjustable in the configuration.
 
-Le piège numéro un de cette plateforme : **le sous-agent démarre à contexte zéro.** Il ne voit ni
-la conversation qui l'a fait naître, ni le plan par défaut, ni les décisions déjà prises. Tout ce
-qu'il doit savoir passe par `goal` et `context`, sans exception : le chemin du plan, les décisions
-verrouillées qui s'appliquent à son lot, ce qu'il ne doit pas toucher et le critère qui dit que son
-lot est fini. Un `delegate_task` qui se contente d'un `goal` court et laisse le reste à
-l'implicite envoie un agent travailler à l'aveugle.
+The number one trap of this platform: **the sub-agent starts with zero context.** It sees neither
+the conversation that spawned it, nor the plan by default, nor the decisions already made.
+Everything it must know goes through `goal` and `context`, without exception: the path of the plan,
+the locked decisions that apply to its batch, what it must not touch and the criterion that says
+its batch is done. A `delegate_task` that settles for a short `goal` and leaves the rest implicit
+sends an agent to work blind.
 
-## Chez OpenClaw, la dégradation en séquentiel
+## In OpenClaw, falling back to sequential
 
-Aucun outil de délégation officiel n'est documenté à ce jour. C'est un état de la doc à la date de
-cette recherche, pas une propriété qui restera vraie indéfiniment. Tant que rien d'officiel
-n'existe, l'exécution se fait en séquentiel : une tâche après l'autre, dans l'ordre du plan, avec
-les mêmes portes de vérification à chaque étape. Un seul agent tient alors les rôles de pilote et
-d'implémenteur, le relecteur reste une passe distincte, en contexte frais si la plateforme le
-permet.
+No official delegation tool is documented as of today. That is the state of the docs at the date of
+this research, not a property that will stay true forever. As long as nothing official exists,
+execution is sequential: one task after the other, in the plan's order, with the same verification
+gates at each step. A single agent then holds the pilot and implementer roles, the reviewer stays a
+distinct pass, in a fresh context if the platform allows.
 
-## Aucun modèle exigé
+## No model required
 
-Ces agents sont multi-fournisseurs, le routage du modèle appartient à la plateforme, pas au plan.
-La consigne « avant de conclure, vérifie que [critère] » profite à la plupart des modèles avant de
-rendre un résultat. Un modèle qui se vérifie déjà seul n'en a pas besoin, donc elle s'écrit une
-fois par étape, elle ne se répète pas à chaque ligne du plan.
+These agents are multi-provider, the model routing belongs to the platform, not to the plan. The
+instruction "before concluding, check that [criterion]" benefits most models before they return a
+result. A model that already checks itself does not need it, so it is written once per step, not
+repeated on every line of the plan.
 
-## La règle de parallélisme
+## The parallelism rule
 
-Deux lots qui touchent les mêmes fichiers ne partent jamais dans le même tour, que l'exécution
-soit en parallèle chez Hermes ou en séquentiel ailleurs. Le découpage tranché dans le plan dit déjà
-lesquels, l'exécution le respecte sans le rediscuter.
+Two batches that touch the same files never go out in the same turn, whether execution is parallel
+in Hermes or sequential elsewhere. The split settled in the plan already says which ones,
+execution respects it without rediscussing it.
 
-## Un exemple
+## An example
 
-Cas simple, un plan qui ajoute un champ `archived` à un modèle et l'expose dans une route. Le lot
-migration part chez Hermes en `delegate_task` :
+A simple case, a plan that adds an `archived` field to a model and exposes it in a route. The
+migration batch goes out in Hermes as a `delegate_task`:
 
 ```
-goal: Ajouter le champ archived au modèle Task, migration et modèle seuls. La route qui
-  l'expose fait l'objet d'un autre lot, ne la touche pas.
+goal: Add the archived field to the Task model, migration and model only. The route that
+  exposes it is another batch, do not touch it.
 
-context: Lis en entier plans/ajout-champ-archived.md avant de commencer, c'est la source de
-  vérité. Décision verrouillée : le champ s'appelle `archived`, booléen, défaut false, pas de
-  champ archivedAt. Ne touche pas à la table users ni à la route d'authentification. Le test
-  existant tests/models/task.test.js doit continuer à passer. Avant de conclure, vérifie que la
-  migration s'applique sur une base vide et que ce test passe. Termine par trois lignes : ce qui
-  est fait, ce qui reste, ce qui a surpris.
+context: Read plans/add-archived-field.md in full before starting, it is the source of
+  truth. Locked decision: the field is called `archived`, boolean, default false, no
+  archivedAt field. Do not touch the users table or the authentication route. The existing
+  test tests/models/task.test.js must keep passing. Before concluding, check that the
+  migration applies on an empty database and that this test passes. End with three lines: what
+  is done, what is left, what surprised you.
 
 max_iterations: 50
 role: leaf
 ```
 
-Le lot route, qui consomme le champ ajouté, attend la fin de ce premier lot avant de partir,
-puisqu'il en dépend.
+The route batch, which consumes the added field, waits for the end of this first batch before
+starting, since it depends on it.

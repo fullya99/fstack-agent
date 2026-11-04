@@ -1,49 +1,47 @@
-# RESOLUTION : pourquoi la boucle `$SKILL` cherche là, dans cet ordre
+# RESOLUTION: why the `$SKILL` loop looks there, in that order
 
-Lis cette page quand la boucle rend vide alors que le skill est installé sur la machine, ou
-quand elle résout une version qui n'est pas la bonne.
+Read this page when the loop returns empty although the skill is installed on the machine, or
+when it resolves the wrong version.
 
-## L'ordre des candidats
+## The candidate order
 
-L'ordre est voulu. Les installations d'agent permanent d'abord, Hermes dans `~/.hermes/skills/`
-avec ou sans dossier de catégorie, puis OpenClaw, puis la portée projet de Codex et d'OpenClaw,
-puis la portée utilisateur de Codex.
+The order is deliberate. Permanent-agent installs first, Hermes in `~/.hermes/skills/` with or
+without a category folder, then OpenClaw, then the project scope of Codex and OpenClaw, then the
+user scope of Codex.
 
 ## Hermes
 
-Le scan de `~/.hermes/skills/` est récursif, le dossier de catégorie est du rangement. Un `find`
-borné à quatre niveaux couvre `~/.hermes/skills/<nom>/` et `~/.hermes/skills/<categorie>/<nom>/`.
+The scan of `~/.hermes/skills/` is recursive, the category folder is just filing. A `find` capped
+at four levels covers `~/.hermes/skills/<name>/` and `~/.hermes/skills/<category>/<name>/`.
 
 ## OpenClaw
 
-Le workspace est `~/.openclaw/workspace` par défaut, mais il se configure par
-`agents.defaults.workspace` dans `~/.openclaw/openclaw.json`. Il est le répertoire de travail de
-l'agent, donc `skills/<nom>/` résout depuis le répertoire courant quel que soit son emplacement
-réel. C'est le candidat relatif de la boucle. Un `find` sur `~/.openclaw` couvre les installations
-à l'emplacement par défaut.
+The workspace is `~/.openclaw/workspace` by default, but it is configured through
+`agents.defaults.workspace` in `~/.openclaw/openclaw.json`. It is the agent's working directory, so
+`skills/<name>/` resolves from the current directory wherever its real location is. It is the
+relative candidate of the loop. A `find` on `~/.openclaw` covers installs at the default location.
 
-## Les deux répertoires utilisateur de Codex
+## Codex's two user directories
 
-Codex a deux répertoires de portée utilisateur, `~/.codex/skills/` où son installeur dépose, et
-`~/.agents/skills/` du standard ouvert. Les deux sont scannés. Le premier passe avant parce qu'il
-porte la version que l'utilisateur a réellement installée, quand l'autre peut garder une copie
-posée à la main et devenue vieille.
+Codex has two user-scope directories, `~/.codex/skills/` where its installer drops files, and
+`~/.agents/skills/` from the open standard. Both are scanned. The first comes first because it
+holds the version the user actually installed, while the other may keep a hand-placed copy that
+has gone stale.
 
-## La remontée des ancêtres
+## Climbing the ancestors
 
-Codex n'a pas d'équivalent d'une variable qui désigne le dossier du skill, cette boucle est son
-seul mécanisme de résolution. Il remonte l'arborescence pour trouver `.agents/skills/`, et
-`$ANCETRES` fait la même chose avant la boucle, en testant chaque ancêtre du répertoire courant.
-Un skill posé à la racine d'un dépôt pendant qu'on travaille dans un sous-dossier est donc trouvé.
+Codex has no equivalent of a variable pointing to the skill folder, this loop is its only
+resolution mechanism. It climbs the tree to find `.agents/skills/`, and `$ANCESTORS` does the same
+before the loop, testing each ancestor of the current directory. A skill placed at a repo root
+while you work in a subfolder is therefore found.
 
-Le test porte sur la présence de `scripts/ctx-audit.sh`, ce qui écarte au passage les répertoires
-homonymes.
+The test looks for `scripts/ctx-audit.sh`, which also rules out same-named directories.
 
-## Symptôme, cause, geste
+## Symptom, cause, action
 
-| Symptôme | Cause probable | Ce qu'on fait |
+| Symptom | Likely cause | What to do |
 |---|---|---|
-| Boucle vide chez Hermes | le skill est posé ailleurs que sous `~/.hermes/skills/` | on le déplace ou on le clone là |
-| Boucle vide chez OpenClaw | le workspace a été déplacé et le répertoire courant n'est pas le workspace | on se place dans le workspace, ou on regarde `agents.defaults.workspace` |
-| Vieille version résolue | une copie plus ancienne passe avant | on met à jour par `git pull` dans le dossier trouvé, ou on retire la copie |
-| Codex ne trouve rien | le skill est dans `~/.claude/skills` et pas dans `~/.agents/skills` | on copie |
+| Empty loop in Hermes | the skill sits somewhere other than under `~/.hermes/skills/` | move it or clone it there |
+| Empty loop in OpenClaw | the workspace was moved and the current directory is not the workspace | go into the workspace, or check `agents.defaults.workspace` |
+| Old version resolved | an older copy comes first | update with `git pull` in the folder found, or remove the copy |
+| Codex finds nothing | the skill is in `~/.claude/skills` and not in `~/.agents/skills` | copy it |

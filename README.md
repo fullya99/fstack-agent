@@ -1,53 +1,52 @@
 # fstack-agent
 
-Un skill qui tient la documentation de contexte d'un projet vraie et courte d'une session à
-l'autre. Il marche sur **Hermes Agent**, **OpenClaw** et **Codex**, au standard
-[agentskills.io](https://agentskills.io/specification).
+A skill that keeps a project's context docs true and short from one session to the next. It works
+on **Hermes Agent**, **OpenClaw** and **Codex**, following the
+[agentskills.io](https://agentskills.io/specification) standard.
 
-L'idée tient en une phrase : **si une information ne vit que dans la conversation, elle n'existe
-pas.** Ta session se remet à zéro, ce qui n'est pas écrit avant a disparu après.
+The idea fits in one sentence: **if a piece of information only lives in the conversation, it does
+not exist.** Your session resets, and what was not written before is gone after.
 
-Il remplace trois paquets, `cloture-agent`, `deep-plan-agent` et `clawd-audit-md-agent`. Un seul
-dossier à installer, un seul à mettre à jour. Sur Claude Code, la même chose existe sous forme de
-plugin, `fstack`.
+It replaces three packages, `cloture-agent`, `deep-plan-agent` and `clawd-audit-md-agent`. One
+folder to install, one to update. On Claude Code, the same thing exists as a plugin, `fstack`.
 
-## Les six modes
+## The six modes
 
-| Mode | Ce qu'il fait |
+| Mode | What it does |
 |---|---|
-| `init` | installe la convention dans un projet, sans rien écraser |
-| `planifier` | écrit un plan sourcé, validé avant d'être écrit, qui porte sa propre reprise |
-| `cloture` | range la session avant un redémarrage de contexte, et relit ta mémoire d'agent |
-| `relance` | dit où on en était en ne lisant que le strict nécessaire |
-| `audit` | raccourcit `CLAUDE.md` ou `AGENTS.md` en prouvant chaque ligne contre le code |
-| `migrer` | remet une ancienne convention à jour, sur une branche, sans rien perdre |
+| `setup` | installs the convention in a project, overwriting nothing |
+| `plan` | writes a sourced plan, validated before it is written, that carries its own resume |
+| `debrief` | wraps up the session before a context reset, and rereads your agent memory |
+| `brief` | says where we left off, reading only what is strictly needed |
+| `check` | shortens `CLAUDE.md` or `AGENTS.md`, proving each line against the code |
+| `upgrade` | brings an old convention up to date, on a branch, losing nothing |
 
-Chez Hermes, `/fstack-agent <mode>`. Chez Codex, `$fstack-agent` suivi du mode. Chez
-OpenClaw, par son nom dans la demande. Sans mode, l'intention décide.
+In Hermes, `/fstack-agent <mode>`. In Codex, `$fstack-agent` followed by the mode. In
+OpenClaw, by name in the request. Without a mode, the intent decides.
 
-## Ce que la convention pose
+## What the convention sets up
 
-Trois piliers à la racine du projet.
+Three pillars at the project root.
 
-| Fichier | Question |
+| File | Question |
 |---|---|
-| `CODEMAP.md` | Où ça se trouve, et qu'est-ce qui touche quoi ? |
-| `TODOS.md` | Qu'est-ce que je fais maintenant ? |
-| `CHANGELOG.md` | Qu'est-ce qui a changé, et comment revenir en arrière ? |
+| `CODEMAP.md` | Where is it, and what touches what? |
+| `TODOS.md` | What am I doing now? |
+| `CHANGELOG.md` | What changed, and how do I roll back? |
 
-Plus `docs/`, qui ne contient que du vrai, et `archives/`, qui absorbe le reste avec un en-tête.
-Un bloc `contexte:convention` dans `CODEMAP.md` déclare les chemins, les seuils et la langue du
-projet. Chaque fichier a un budget de taille mesuré par un script, parce qu'une doc vraie mais
-trop longue est une doc perdue.
+Plus `docs/`, which only holds what is true, and `archives/`, which absorbs the rest with a header.
+A `contexte:convention` block in `CODEMAP.md` declares the project's paths, thresholds and
+language. Each file has a size budget measured by a script, because docs that are true but too long
+are lost docs.
 
-Côté agent, il range aussi ce que tu portes en propre : `MEMORY.md` relu en entier à chaque
-clôture, `USER.md` mis à jour des corrections de l'utilisateur, tes skills auto-créés sans doublon
-ni secret. `SOUL.md` ne bouge que sur demande explicite.
+On the agent side, it also tidies what you carry yourself: `MEMORY.md` reread in full at each
+debrief, `USER.md` updated with the user's corrections, your auto-created skills with no
+duplicates or secrets. `SOUL.md` only moves on explicit request.
 
 ## Installation
 
-Le skill est un dossier. Il se pose là où ta plateforme lit ses skills, par un clone, et se met à
-jour par un `git pull`.
+The skill is a folder. It goes where your platform reads its skills, through a clone, and updates
+with a `git pull`.
 
 **Hermes Agent**
 
@@ -56,8 +55,8 @@ git clone https://github.com/fullya99/fstack-agent.git \
   ~/.hermes/skills/housekeeping/fstack-agent
 ```
 
-Le dossier de catégorie est du rangement, le scan est récursif. Hermes expose le skill comme
-commande dès l'installation.
+The category folder is just filing, the scan is recursive. Hermes exposes the skill as a command
+as soon as it is installed.
 
 **OpenClaw**
 
@@ -66,7 +65,7 @@ git clone https://github.com/fullya99/fstack-agent.git \
   ~/.openclaw/workspace/skills/fstack-agent
 ```
 
-Si ton workspace n'est pas à l'emplacement par défaut, regarde `agents.defaults.workspace` dans
+If your workspace is not at the default location, check `agents.defaults.workspace` in
 `~/.openclaw/openclaw.json`.
 
 **Codex**
@@ -76,13 +75,13 @@ git clone https://github.com/fullya99/fstack-agent.git \
   .agents/skills/fstack-agent
 ```
 
-Pour tous tes dépôts, clone dans `~/.agents/skills/fstack-agent` à la place. Codex remonte
-l'arborescence pour trouver `.agents/skills/`. Invoque-le par `$fstack-agent`.
+For all your repos, clone into `~/.agents/skills/fstack-agent` instead. Codex walks up the
+directory tree to find `.agents/skills/`. Invoke it with `$fstack-agent`.
 
-### Pourquoi le clone et pas `hermes skills install`
+### Why clone and not `hermes skills install`
 
-L'installeur officiel d'Hermes a refusé l'ancien paquet `cloture-agent`, et ça ne se contourne pas.
-Mesuré le 2026-08-13 sur une installation réelle :
+Hermes's official installer refused the old `cloture-agent` package, and there is no way around it.
+Measured on 2026-08-13 on a real installation:
 
 ```
 Decision: BLOCKED - Blocked (community source + dangerous verdict, 27 findings).
@@ -90,37 +89,37 @@ Decision: BLOCKED - Blocked (community source + dangerous verdict, 27 findings).
 rules: agent_config_mod, hermes_config_mod
 ```
 
-Ni `--force`, ni `--yolo`, ni l'ajout du dépôt aux dépôts de confiance ne lèvent un verdict
-`dangerous`. Le scanner ne se trompe pas sur le fond : un skill qui dit à l'agent de relire et de
-corriger sa mémoire, et dont les scripts écrivent des fichiers de contexte, porte la signature
-d'une attaque par empoisonnement de mémoire. Ce paquet-ci porte la même signature, il serait donc
-sans doute bloqué de la même façon. Ce n'est pas vérifié, il n'y a pas d'Hermes sur la machine où
-il a été fabriqué. Déguiser les noms serait de l'évasion de scanner, on ne le fait pas. Un skill
-qui range ta mémoire d'agent s'installe en le lisant, par clone.
+Neither `--force`, nor `--yolo`, nor adding the repo to the trusted repos lifts a `dangerous`
+verdict. The scanner is not wrong on the substance: a skill that tells the agent to reread and
+fix its memory, and whose scripts write context files, carries the signature of a memory
+poisoning attack. This package carries the same signature, so it would probably be blocked the
+same way. That is not verified, there is no Hermes on the machine where it was built. Disguising
+the names would be scanner evasion, so we do not. A skill that tidies your agent memory is
+installed by reading it, through a clone.
 
-Chez OpenClaw, aucun scan de ce type n'est documenté, le clone suffit. Chez Codex, le clone est la
-voie normale.
+OpenClaw documents no scan of this kind, the clone is enough. In Codex, the clone is the normal
+route.
 
-## Les scripts, utilisables seuls
+## The scripts, usable on their own
 
-Bash et git suffisent. Aucune dépendance, aucun serveur MCP, aucun accès réseau.
+Bash and git are enough. No dependency, no MCP server, no network access.
 
 ```bash
-bash scripts/ctx-init.sh --dry-run      # voir ce qui serait créé
-bash scripts/ctx-audit.sh --budget      # mesurer le budget de chaque surface
-bash scripts/ctx-audit.sh --strict      # sortie non nulle s'il reste un blocage, pour la CI
-bash scripts/ctx-verite.sh              # confronter la doc au code
-bash scripts/ctx-rotation.sh --dry-run  # voir ce que la rotation du journal déplacerait
-bash scripts/ctx-migrer.sh              # simuler le passage en version 5
-bash scripts/verif-refs.sh --format=md CLAUDE.md AGENTS.md   # références mortes
+bash scripts/ctx-init.sh --dry-run      # see what would be created
+bash scripts/ctx-audit.sh --budget      # measure the budget of each surface
+bash scripts/ctx-audit.sh --strict      # non-zero exit if a blocker remains, for CI
+bash scripts/ctx-truth.sh               # check the docs against the code
+bash scripts/ctx-rotation.sh --dry-run  # see what log rotation would move
+bash scripts/ctx-upgrade.sh             # simulate the move to version 5
+bash scripts/check-refs.sh --format=md CLAUDE.md AGENTS.md   # dead references
 ```
 
-## Ce qu'il ne fait pas
+## What it does not do
 
-Il ne résume pas ta session, le but est de rendre le dépôt exact. Il ne commite pas, ne pousse pas,
-ne supprime rien en douce. Il ne devine pas : ce qu'il ne peut pas vérifier, il le demande. Il n'a
-pas encore été éprouvé en conditions réelles sur Hermes ni sur OpenClaw, installe-le en le lisant.
+It does not summarize your session, the goal is to make the repo exact. It does not commit, does
+not push, does not delete anything on the quiet. It does not guess: what it cannot verify, it asks.
+It has not yet been proven in real conditions on Hermes or OpenClaw, install it by reading it.
 
-## Licence
+## License
 
 MIT.
