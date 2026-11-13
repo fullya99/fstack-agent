@@ -27,13 +27,13 @@ bash "$SKILL/scripts/ctx-audit.sh" --budget
 2. **Levels.** A session started in a subdirectory often touches above, and may have crossed
    several projects. A folder that carries the three pillars is a standalone level, it is
    debriefed separately and the parent points to it. A folder that carries only a `CODEMAP.md` is a
-   zone, it is updated here. Section 1b of the audit lists them.
+   zone, it is updated here. Section 1b of the full audit, run in phase 1, lists them.
 3. **Budget.** Section 10 says what overflows, phase 5 handles it. A blocker is not postponed.
 4. **Proportion.** The project first, then the session. State the plan in one line, then execute.
 
 | What `--budget` and the session say | Path |
 |---|---|
-| size `petite` (under 150 files) | short path: phases 0, 1, 2, 6, 7 and 8. Phase 3 only for a page that exists and was touched, phase 4 as its mechanical pass alone, phase 5 only if `--budget` printed a `[!]` or a `[!!]` |
+| size `petite` (under 150 files) | short path: phases 0, 1, 2, 4, 6, 7 and 8. Phase 4 is its mechanical pass alone, `ctx-truth.sh --strict`, with no contradictor. Phase 3 only for a page that exists and was touched, phase 5 only if `--budget` printed a `[!]` or a `[!!]` |
 | other sizes, small session | short CHANGELOG, TODOS, and always phases 4 and 5 |
 | other sizes, substantial session | all phases |
 
@@ -156,7 +156,7 @@ platform has any, otherwise run it yourself:
 
 ```bash
 bash "$SKILL/scripts/ctx-truth.sh"            # paths, scripts, options, commands, counts
-bash "$SKILL/scripts/ctx-truth.sh" --info     # adds the claims to reread
+bash "$SKILL/scripts/ctx-truth.sh" --info     # adds the claims to reread, not needed on the short path
 bash "$SKILL/scripts/ctx-truth.sh" --strict   # code 1 if a false claim remains
 ```
 
@@ -250,12 +250,13 @@ state nor narrative.
 4. **Undo.** A failed debrief is undone by `git revert <commit>`, never by hand editing. That is
    why the debrief fits in a single commit and the CHANGELOG carries its rollback.
 5. **Handover.** Unless the debrief note contains `no-brief`, write the restart prompt (format in
-   `references/MODE-BRIEF.md`, "The restart prompt" section). No file stores it for you: it is
+   `references/MODE-BRIEF.md`, "The restart prompt" section, that section is enough). No file stores it for you: it is
    given in the report, and the operator pastes it into the new session.
 
 ## Phase 8. Report
 
-Plain text, never an artifact: what was done in 1 to 3 lines, then one line each for the pillars,
+Plain text, never an artifact. When nothing was committed, start with the commit you propose: its
+message and the explicit list of paths. Then what was done in 1 to 3 lines, then one line each for the pillars,
 `docs/` (pages added, fixed, ADRs), `archives/` (items and reason), truth (`ctx-truth.sh` fixes,
 the contradictor's false sentences), auto-memory (promoted, deleted), your agent memory (`MEMORY.md` and `USER.md`, skills touched), budget (sizes before and
 after), `CLAUDE.md`, the levels updated, and what is left to do with a pointer to `TODOS.md`, and
