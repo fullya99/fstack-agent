@@ -33,9 +33,10 @@ bash "$SKILL/scripts/ctx-audit.sh" --budget
 
 | What `--budget` and the session say | Path |
 |---|---|
-| size `petite` (under 150 files) | short path: phases 0, 1, 2, 4, 6, 7 and 8. Phase 4 is its mechanical pass alone, `ctx-truth.sh --strict`, with no contradictor. Phase 3 only for a page that exists and was touched, phase 5 only if `--budget` printed a `[!]` or a `[!!]` |
+| size `petite` (under 150 files) | short path: phases 0, 1, 2, 4, 6, 7 and 8. Phase 4 is its mechanical pass alone, `ctx-truth.sh --strict`, with no contradictor, except for a page with no `reviewed on` date (phase 4). Phase 3 only for a page that exists and was touched, phase 5 only if `--budget` printed a `[!]` or a `[!!]` |
 | other sizes, small session | short CHANGELOG, TODOS, and always phases 4 and 5 |
 | other sizes, substantial session | all phases |
+| the note is or starts with `full` | all phases, whatever the size, phase 4 whole with the contradictor on every page |
 
 The short path loads neither `references/ARCHIVING.md` nor `references/BUDGET.md` unless a file
 became false or a threshold is crossed. A project that grew past 150 files leaves it by itself,
@@ -163,10 +164,15 @@ bash "$SKILL/scripts/ctx-truth.sh" --strict   # code 1 if a false claim remains
 The tester, or you, returns the raw output, without commenting on it. Each line has an outcome: fixed, or
 covered by `exceptions: verite=<pattern>` in the block with its reason.
 
-**Contradictor.** For only the pages whose scope moved (the audit says which), launch
+**Contradictor.** For the pages whose scope moved (the audit says which) and for every page with
+no `reviewed on` date, even on the short path and even if the audit says nothing moved, launch
 a sub-agent in the reviewer role in a fresh context: it receives the pages and the diff, nothing from the
-conversation, and lists the false or stale sentences with the proof. Without subagents, reread the
-page cold against the diff, after closing what you know about it. **The orchestrator decides**: a
+conversation, and lists the false or stale sentences with the proof. With `full`, every page goes.
+A page with no diff (new or never reviewed) gets the brief template of `references/DELEGATION.md`.
+A rule written as a fact is a claim: "every script does X" is checked script by script. Once the
+contradictor has passed, add `, reviewed on YYYY-MM-DD` after `checked on` in the page's status
+line. Without subagents, reread the page cold against the diff, after closing what you know about
+it. **The orchestrator decides**: a
 listed sentence is false only once you verified it yourself. The lowest role that meets the
 criterion, see `references/DELEGATION.md`.
 

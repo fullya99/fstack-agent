@@ -1,6 +1,6 @@
 ---
 name: fstack-agent
-description: "Keeps a project's context docs true and short from one session to the next, whatever its type or size, for Hermes Agent, OpenClaw and Codex. Six modes: setup installs the convention, plan writes a sourced plan that carries its own resume, debrief wraps up the session before a context reset, brief says where we left off, check tests AGENTS.md and CLAUDE.md against the code, upgrade brings an old convention up to date. Three pillars CODEMAP.md, TODOS.md and CHANGELOG.md, plus docs/ and archives/, set by the contexte:convention block, and the agent's own memory tidied at each debrief. Triggers on: wrap up, end of session, debrief, resume, where were we, brief me, make a plan, plan this, check the AGENTS.md, the docs are bloating, TODOS is too long, archive what is stale, living docs, upgrade the convention. Not for writing or editing prose, that is style-redaction."
+description: "Keeps a project's context docs true and short from one session to the next, whatever its type or size, for Hermes Agent, OpenClaw and Codex. Seven modes: setup installs the convention, plan writes a sourced plan that carries its own resume, debrief wraps up the session before a context reset, brief says where we left off, check tests AGENTS.md and CLAUDE.md against the code, upgrade brings an old convention up to date, feedback drafts an issue for the maintainer. Three pillars CODEMAP.md, TODOS.md and CHANGELOG.md, plus docs/ and archives/, set by the contexte:convention block, and the agent's own memory tidied at each debrief. Triggers on: wrap up, end of session, debrief, resume, where were we, brief me, make a plan, plan this, check the AGENTS.md, the docs are bloating, TODOS is too long, archive what is stale, living docs, upgrade the convention, feedback, report a bug in fstack, retour de session, open an issue on fstack. Not for writing or editing prose, that is style-redaction."
 license: MIT
 platforms: [linux, macos, windows]
 version: 1.0.0-rc.6
@@ -41,6 +41,7 @@ the procedure from memory, and a pass measured on 2026-11-02 ran the debrief che
 | plan | make a plan, frame an idea | `references/MODE-PLAN.md` |
 | check | `CLAUDE.md` or `AGENTS.md` too long or wrong | `references/MODE-CHECK.md` |
 | upgrade | bring an old convention up to date | `references/MODE-UPGRADE.md` |
+| feedback | report a bug or a snag in fstack-agent, session feedback | `references/MODE-FEEDBACK.md` |
 
 Not this skill: writing or fixing a text, that is the style skill. Adding a feature or fixing a
 bug needs no mode. A `CLAUDE.md` to rewrite from scratch without a check goes through `references/BUDGET.md`.
@@ -151,5 +152,6 @@ All are called with `bash "$SKILL/scripts/<name>"`.
 | `ctx-archaeology.sh` | the only door for reading `archives/` |
 | `ctx-upgrade.sh` | simulates then applies the move to version 5 |
 | `ctx-truth.sh` | checks the docs against the code |
+| `ctx-feedback.sh` | privacy filter and context facts for a feedback issue |
 | `ctx-common.sh` | shared functions, not called on its own |
 | `check-refs.sh`, `check-agents.sh` | dead references, agent declarations |

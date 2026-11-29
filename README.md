@@ -10,7 +10,7 @@ not exist.** Your session resets, and what was not written before is gone after.
 It replaces three packages, `cloture-agent`, `deep-plan-agent` and `clawd-audit-md-agent`. One
 folder to install, one to update. On Claude Code, the same thing exists as a plugin, `fstack`.
 
-## The six modes
+## The seven modes
 
 | Mode | What it does |
 |---|---|
@@ -20,6 +20,7 @@ folder to install, one to update. On Claude Code, the same thing exists as a plu
 | `brief` | says where we left off, reading only what is strictly needed |
 | `check` | shortens `CLAUDE.md` or `AGENTS.md`, proving each line against the code |
 | `upgrade` | brings an old convention up to date, on a branch, losing nothing |
+| `feedback` | turns a session into a privacy-filtered issue for the maintainer, sent only on your yes |
 
 In Hermes, `/fstack-agent <mode>`. In Codex, `$fstack-agent` followed by the mode. In
 OpenClaw, by name in the request. Without a mode, the intent decides.

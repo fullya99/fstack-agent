@@ -20,6 +20,7 @@ through the `fstack-agent` skill, which returns the provenance with the excerpt.
 project. It also rereads the agent's memory, which belongs to the agent and never to this
 repository.
 
+- A lasting preference goes in this file, not in the platform's own memory, so that memory does not fill up first.
 - No silent deletion: what is obsolete goes in `archives/` with its reason.
 - No known-false claim left in the docs or in the pillars.
 - One piece of knowledge has one owner: a decision in an ADR, a pitfall in the module page or
