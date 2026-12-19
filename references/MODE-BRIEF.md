@@ -30,6 +30,9 @@ when and at which commit it was produced. Count the commits that arrived since
 (`git log --oneline <commit>..HEAD`). Zero: it holds, follow its start. Commits: read them before
 following the prompt, they may have done or undone its next step.
 
+With no prompt to follow (fresh clone, other machine), the resume starts from the `TODOS.md` block
+and the plan it names, which sits in the repo.
+
 ## 2. Read in this order, and no more
 
 Never a whole pillar.

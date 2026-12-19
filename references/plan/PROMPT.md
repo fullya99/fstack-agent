@@ -5,15 +5,15 @@
 
 ## 1. The shape
 
-A single block of copyable text, produced in the chat, never written to a file. The operator pastes
+A single block of copyable text, produced in the chat, never a file of its own. The operator pastes
 it into a fresh session, with no residue from the exploration before it. Each platform has its own
-way to open one, in Hermes `/new`.
+way to open one, in Hermes `/new`. The same block can be pasted in the plan's `Execution prompt`
+section, for a clone that has nothing else to read.
 
 ## 2. Order of the pieces
 
-Anthropic's prompting docs measure up to 30% better quality when long context comes at the top of
-the prompt and instructions at the bottom. A model that first reads what it must know, and only
-then what it must do, relies on that knowledge when it acts. The other way around, the instruction
+Long context comes at the top of the prompt, instructions at the bottom. A model that first reads
+what it must know, and only then what it must do, relies on that knowledge when it acts. The other way around, the instruction
 arrives before the context that justifies it and the model handles it half empty.
 
 Required order:
@@ -24,7 +24,9 @@ Required order:
 4. the invariants
 5. the team composition and each member's role
 6. the steps and their verification gates
-7. the start, last, explicit
+7. what stops the run: the turn or time bounds and the case where the pilot hands back (`<stop>`)
+8. where the result goes and who signs: branch, pull request, who merges (`<delivery>`)
+9. the start, last, explicit
 
 ## 3. Wording
 
@@ -37,7 +39,8 @@ the model to excessive caution on the whole rest of the prompt, not only on the 
 ## 4. Tags
 
 Separate the pieces with named XML tags, consistent from one end of the prompt to the other:
-`<plan>`, `<decisions>`, `<off_limits>`, `<invariants>`, `<team>`, `<steps>`, `<start>`.
+`<plan>`, `<decisions>`, `<off_limits>`, `<invariants>`, `<team>`, `<steps>`, `<stop>`,
+`<delivery>`, `<start>`.
 One tag per section of part 2, in the same order.
 
 ## 5. The team
@@ -123,6 +126,15 @@ task 2 of the plan. It only reports what would break the default filter or the m
    default and includes them with `?archived=true`.
 3. Review of the full diff by the reviewer in a fresh context.
 </steps>
+
+<stop>
+Stop and hand back after two failed attempts on the same gate, or if a decision above has to
+change. Do not loosen a criterion to pass.
+</stop>
+
+<delivery>
+Work on the branch `add-archived-field`, open a pull request, do not merge it. The operator signs.
+</delivery>
 
 <start>
 Start by reading plans/add-archived-field.md in full, then launch batch A.

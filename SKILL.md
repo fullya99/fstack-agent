@@ -94,8 +94,9 @@ you are skipping the memory part and do not invent paths.
 
 ## Orchestrate
 
-The main session frames, arbitrates and validates. Everything that can be delegated goes to the
-cheapest role that meets its done criterion: `explorer`, `tester`, `runner`, `builder`,
+The main session frames, arbitrates and validates. It delegates to isolate noise, to run in
+parallel or to get a fresh reviewer, and stays in the session for back-and-forth and quick edits.
+What it delegates goes to the cheapest role that meets its done criterion: `explorer`, `tester`, `runner`, `builder`,
 `researcher`, `expert`, `reviewer`. Hand it to the platform's sub-agents if there are any,
 otherwise split into steps checked one by one. Roles, criteria and brief in `references/DELEGATION.md`.
 
@@ -118,6 +119,7 @@ otherwise split into steps checked one by one. Roles, criteria and brief in `ref
 | `references/DELEGATION.md` | delegate to a role, or split into steps without sub-agents |
 | `references/MULTI-REPO.md` | parent with submodules, several repos |
 | `references/AUTO-MEMORY.md` | the project is also worked on with Claude Code, drain its automatic memory |
+| `references/HARD-RULES.md` | a rule that must hold: deny, hook, CI or judgment |
 | `references/CONVENTION.md` | specification of the three pillars and the owner of each piece of knowledge |
 | `references/PROJECT-CONFIG.md` | each key of the `contexte:convention` block, default and example |
 | `references/BUDGET.md` | thresholds, the move for each file that overflows, `CLAUDE.md` without a check |

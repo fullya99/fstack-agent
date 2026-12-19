@@ -29,6 +29,12 @@ repository.
 - This file aims at 100 lines and carries neither state nor story.
 - Never a secret in a tracked file. Say where the key is, not what it is worth.
 
+## Done means
+
+You are done when `<the project's verification command>` passes. Include its output when you
+report back. If a check looks wrong, or you cannot reach something you need, stop and say what is
+blocking you instead of working around it.
+
 <!-- fstack:orchestration -->
 ## Orchestration
 

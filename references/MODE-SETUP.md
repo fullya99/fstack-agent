@@ -1,8 +1,8 @@
 # MODE-SETUP: install the convention without overwriting anything
 
 > **The contract**: at the end, the project carries the three pillars, a `contexte:convention`
-> block at version 5 that tells the truth about its paths, and three orchestration lines in its
-> `CLAUDE.md`. Nothing existing has been overwritten or dissolved.
+> block at version 5 that tells the truth about its paths, a "Done means" block and three
+> orchestration lines in its `CLAUDE.md`. Nothing existing has been overwritten or dissolved.
 
 Order: 1 recognize the profile, 2 read before writing, 3 fill the pillars, 4 wire the project,
 5 finish.
@@ -49,11 +49,12 @@ mode UPGRADE, which adopts them and writes the block, and mode CHECK for `CLAUDE
 
 ## 2. Read before writing
 
-Tree, entry points, `package.json` or `pyproject.toml` or `Makefile`, the CI, the README, the last
-ten commits.
+`package.json` or `pyproject.toml` or `Makefile`, the CI, the README, the last ten commits. Also
+what the project already has of a check: `scripts/check.sh`, `.github/workflows/`, `CODEOWNERS`,
+`REVIEW.md`.
 
 ```bash
-git log --oneline -10 && ls
+git log --oneline -10 && ls -a
 ```
 
 If the project is not a git repository, say so now, offer `git init` and a first commit, else the
@@ -63,8 +64,8 @@ debrief marker and the restart prompt stay limited.
 
 ## 3. Fill the pillars
 
-1. `CODEMAP.md`: modules with a one-line role, entry points, main flow, external dependencies,
-   commands that really work. Check the `contexte:convention` block at the top, `ctx-init.sh`
+1. `CODEMAP.md`: the flows between modules (what the code cannot say by itself), external
+   dependencies, commands that really work. No tree and no module list, the code says those. Check the `contexte:convention` block at the top, `ctx-init.sh`
    fills it. The keys are in `references/PROJECT-CONFIG.md`, it must carry `version: 5`.
 2. `TODOS.md`: the real state, what is in progress, what is broken, the visible debt.
 3. `CHANGELOG.md`: one bootstrap entry. You do not rewrite past history.
@@ -83,8 +84,11 @@ debrief marker and the restart prompt stay limited.
 ## 4. Wire the project to the convention
 
 Paste `templates/CLAUDE-snippet.md` into the project's `CLAUDE.md`, create it if it does not
-exist. The block carries the reading convention and the three orchestration lines, which
-`ctx-init.sh` already adds and does not duplicate on a second run. In substance they say:
+exist. The block carries the reading convention, a "Done means" block and the three orchestration
+lines, which `ctx-init.sh` already adds and does not duplicate on a second run. Replace the
+placeholder of "Done means" with the project's verification command, ask the operator for it if no
+script or CI names it. If the project's rule allows the commit, "Done means" still does not talk
+about it. In substance the orchestration lines say:
 
 - the main session keeps framing, arbitration and validation, and delegates the rest
   (`references/DELEGATION.md`)
@@ -105,3 +109,6 @@ bash "$SKILL/scripts/ctx-audit.sh" --strict
 No blocker remains. A warning you decide to keep is declared in `ecarts:` or `exceptions:` of the
 block, with its reason. If you were asked for a debrief, continue with
 `references/MODE-DEBRIEF.md` without asking again.
+
+End with "What is left for you", a short list the operator does alone: the owners of `CODEOWNERS`,
+the review rules of the forge, anything you could not fill.

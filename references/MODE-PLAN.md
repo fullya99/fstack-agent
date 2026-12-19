@@ -91,6 +91,10 @@ Otherwise, if `.hermes/plans/` exists, the plan goes there, Hermes uses it as th
 `/plan`. Otherwise `plans/<slug>.md` at the project root, slug in lowercase and hyphens. Never outside the
 project. On a small task, propose adding the steps to the existing tracker.
 
+A task is its result and its end criterion, its steps are optional. For a Feature, Migration or
+Refactor, task 0 writes the acceptance tests first, shows them failing, and stops for a human
+reread (`references/plan/PLAN-TYPES.md`).
+
 Write from `templates/plan.md`. Skeleton, task format and prohibitions ("TBD", invented path,
 step without verification) in `references/plan/PLAN.md`, type-specific sections in
 `references/plan/PLAN-TYPES.md`.
@@ -155,7 +159,9 @@ Restart notes section is enough to restart, and execution follows the writing or
 brief. The team, delegation by platform and the parallelism rule are in `references/plan/EXECUTION.md`.
 
 If the operator still wants a block to paste into a fresh session, the anatomy, wording and example
-are in `references/plan/PROMPT.md`. It is produced in the chat, never in a file.
+are in `references/plan/PROMPT.md`. It is produced in the chat, never a file of its own. The plan's
+`Execution prompt` section holds a copy when one was produced, otherwise it points to the Restart
+notes.
 
 **End of phase**: the plan's Restart notes section is up to date and the start is explicit.
 

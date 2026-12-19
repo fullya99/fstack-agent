@@ -1,8 +1,16 @@
 # Delegating by roles
 
 The main session orchestrates. It keeps the framing, the arbitration, the irreversible decision
-and the validation. The rest goes to a role, reading included. Valid for any project and any
+and the validation. What is worth delegating goes to a role. Valid for any project and any
 language.
+
+**Delegate for three reasons**: parallel work on independent batches, a noisy task whose output
+would clutter the session, a fresh reviewer.
+
+**Stay in the session** for:
+- back-and-forth with the operator, where each answer steers the next move
+- phases that share one context, where a fresh agent would read it all again
+- a quick edit, a rename, a one-line fix: a new agent costs more than the change
 
 A role is not an installed agent. It is a piece of work with its end criterion. When the platform
 has sub-agents, you hand it to one of them, with the brief below. When it has none, you hold it
@@ -64,8 +72,11 @@ split -b 60000 "$P/diff.patch" "$P/slice-"               # a read caps around 25
 ```
 
 The brief names the project's invariants to check first (secrets, remote writes, exit codes,
-what `AGENTS.md` or `CLAUDE.md` forbids), before the general correctness pass. At the end, the
-fingerprint is recomputed: if it changed, the review covered another tree and is replayed.
+what `AGENTS.md` or `CLAUDE.md` forbids), before the general correctness pass, and tells the
+reviewer to read the repo's `REVIEW.md` if it exists. At the end, the fingerprint is recomputed: if
+it changed, the review covered another tree. A fresh reviewer then rereads only what changed since
+the fingerprint, in a single round. The third round is not launched: the orchestrator takes over
+and says what stays open.
 
 **The reviewer's brief without a diff** (new or never reviewed pages). The package is the sources
 of truth, not a patch. Sections of the brief:
@@ -108,5 +119,6 @@ diff cold, after setting aside what you know about it, and look for what breaks.
 
 Setting the model and the effort of the main session depends on the platform. High effort on the
 orchestrating session and a lighter model on the mechanical roles is the right shape, but the
-skill does not set it for you. Look for the setting in your platform's configuration, and keep no
+skill does not set it for you. Keep the platform's default effort first, and raise it when the
+default failed on your work. Look for the setting in your platform's configuration, and keep no
 precise model identifier in a project file: it goes stale.

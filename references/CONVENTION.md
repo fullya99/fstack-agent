@@ -22,6 +22,10 @@ The convention splits knowledge by the question it answers and by its lifespan.
 Corollary: never put the same information in two surfaces. Duplicated information will diverge.
 Write a pointer, not a copy.
 
+The Loading column says when a file is read, not who applies what it says. A context file is read
+by the model, which decides. A deny rule, a hook or a CI job is applied by the platform or the
+forge. A rule that must hold without exception wants the second kind, see `HARD-RULES.md`.
+
 There is **no memory file** in this convention, and it is not an oversight. A file defined as "what
 the code does not say" fills up with everything and copies what the other surfaces already carry.
 Each piece of knowledge has a single owner.
@@ -106,9 +110,11 @@ included. What the template does not say:
 
 - The one sentence lets a reader who knows nothing decide in ten seconds whether they are in the
   right place.
-- The tree is annotated, one role line per directory that matters. No raw `tree` output.
-- Entry points are what you look for first and find last. The main flow, three to six steps with
-  the files crossed, is what nothing replaces for a cold reader.
+- The map does not describe the code: no tree, no list of modules or entry points, the code and
+  its names say that. An old project that still has a `Tree` section keeps it, the audit notes it
+  as information.
+- The flows between modules, three to six steps with the files crossed, are what nothing replaces
+  for a cold reader.
 - Dependencies: **never a secret**, say where the key is, not what it is worth.
 - Commands are the real ones, the ones you tested.
 - Sensitive zones: at the root, only what has neither a zone nor a page. What concerns a zone goes
@@ -180,7 +186,10 @@ neither. Written as a symptom followed by its cause, not as an instruction. "The
 with the error in the body" sticks, "beware of errors" is useless.
 
 **User preference.** One that holds for the project goes in `CLAUDE.md` or `AGENTS.md`, which loads by itself, one that holds everywhere in the agent's `USER.md`. Requested style, imposed conventions, what
-they do not want done. Stays short, permanent items only.
+they do not want done. Stays short, permanent items only. One person's preference for the project
+goes in `CLAUDE.local.md`, git-ignored, where Claude Code reads it. A `CLAUDE.local.md` in the
+folder or above it stops Claude Code from reading `AGENTS.md`
+([memory](https://code.claude.com/docs/en/memory.md)).
 
 **Environment or access constraint**, `CODEMAP.md` dependencies section. Which service, which
 account, which region, where the key lives. **Never the value of a secret.**
@@ -237,6 +246,12 @@ in CHANGELOG, decisions in `docs/decisions/`, detail in `docs/`.
 This file is what most easily absorbs what has no obvious owner, and that is the risk to watch. A
 rule that is not true at every moment does not belong there. Re-read it at every debrief with that
 question in mind, and cut. The block to paste is in `templates/CLAUDE-snippet.md`.
+
+A block-level HTML comment (`<!-- note for the maintainer -->`) in `CLAUDE.md` is stripped before
+the content reaches Claude Code, so a note for humans costs no context there. It stays visible when
+the file is opened with Read ([memory](https://code.claude.com/docs/en/memory.md)). The file that
+decides the agent's behavior belongs in the forge's owners file, so that a change to it gets read
+like code.
 
 `CLAUDE.md` carries no state, no narrative, no event date. Target 100 lines, blocker at 200 lines
 or 40,000 characters. A rule that only holds in one zone goes down into `<zone>/CLAUDE.md`, or into

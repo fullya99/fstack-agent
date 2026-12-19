@@ -39,25 +39,24 @@ bash "$SKILL/scripts/ctx-audit.sh" --budget
 | size `petite` (under 150 files) | short path: phases 0, 1, 2, 4, 6, 7 and 8. Phase 4 is its mechanical pass alone (`ctx-truth.sh --strict`), no contradictor except for a page with no `reviewed on` date. Phase 3 only for a touched page that exists, phase 5 only if `--budget` printed a `[!]` or a `[!!]` |
 | other sizes, small session | short CHANGELOG, TODOS, and always phases 4 and 5 |
 | other sizes, substantial session | all phases |
-| the note is or starts with `full` | all phases, whatever the size, phase 4 whole with the contradictor on every page |
+| the note is or starts with `full` | all phases, whatever the size, phase 4 whole with the contradictor on the pages `ctx-audit.sh --review-list` names (touched, never reviewed, stale). `full all` adds `--all`, every page |
 
-The short path loads neither `references/ARCHIVING.md` nor `references/BUDGET.md` unless a file
-became false or a threshold is crossed.
+The short path loads `references/ARCHIVING.md` and `references/BUDGET.md` only if a file became
+false or a threshold is crossed.
 
-**Observable**: the list of touched levels is written, the `--budget` output is read, and the
-path taken is named.
+**Observable**: the touched levels are listed, `--budget` is read, the path taken is named.
 
 ## Reading a check without losing its code
 
-For every check below, read the code on the command itself, never behind a pipe:
-`ctx-truth.sh --strict | tail -3` returns `tail`'s code, so 0 on a red.
+Read the code on the command itself, never behind a pipe: `ctx-truth.sh --strict | tail -3`
+returns `tail`'s code, so 0 on a red.
 
 ```bash
 bash "$SKILL/scripts/ctx-truth.sh" --strict > <temp folder>/truth.txt 2>&1; echo "code $?"
 ```
 
-Then read the file. A check that looked at nothing (code 2, no file, missing dependency) is not a
-green: rerun it on the right scope or name it in the report.
+A check that looked at nothing (code 2, no file, missing dependency) is not a green: rerun it on
+the right scope or name it in the report.
 
 ## Phase 1. Audit the real state, without believing the docs
 
@@ -70,7 +69,7 @@ One pass per touched level (without `--root` the script takes the git root). Ver
 what the session touched (service, resource, test, cited path). Note each gap as "the docs say X,
 reality is Y". Each gap ends fixed in phase 2 or 3, or archived in phase 4.
 
-**Observable**: the list of gaps is done, none is without an outcome.
+**Observable**: every gap has an outcome.
 
 ## Phase 2. Sync the three pillars
 
@@ -129,13 +128,13 @@ For each module touched seriously: the page exists, fix it and set its header to
 goes to `archives/` in phase 4. A page over 250 lines is split, or its narrative moves out. Update
 `docs/README.md` in the same move.
 
-**Observable**: each touched page carries today's date, and appears in the index.
+**Observable**: each touched page carries today's date and is in the index.
 
 ## Phase 4. Purge the obsolete to `archives/`
 
-Never skipped. On the short path of phase 0 it is the mechanical pass below and nothing else,
-unless that pass or phase 1 shows a file that became false. Otherwise go over pages, procedures,
-scripts, plans and abandoned proposals. Decision tree and header in `references/ARCHIVING.md`.
+Never skipped. On the short path it is the mechanical pass below, unless that pass or phase 1
+shows a file that became false. Otherwise go over pages, procedures, scripts, plans and
+abandoned proposals. Decision tree and header in `references/ARCHIVING.md`.
 
 ```bash
 bash "$SKILL/scripts/ctx-archive.sh" --verify <path>
@@ -163,7 +162,7 @@ covered by `exceptions: verite=<pattern>` in the block with its reason.
 **Contradictor.** For the pages whose scope moved (the audit says which) and for every page with
 no `reviewed on` date, even on the short path, launch a sub-agent in the reviewer role in a fresh
 context: it receives the pages and the diff, nothing from the conversation, and lists the false or
-stale sentences with the proof. With `full`, every page goes. A page with no diff gets the brief
+stale sentences with the proof. With `full`, the `--review-list` pages go, with `full all` every page. A page with no diff gets the brief
 template of `references/DELEGATION.md`. A rule written as a fact is a claim: "every script does X"
 is checked script by script. Once it has passed, add `, reviewed on YYYY-MM-DD` after `checked on`
 in the page's status line. Without subagents, reread the page cold against the diff. **The
@@ -188,7 +187,7 @@ blocker. Each `[!!]` is handled now. Thresholds in `references/BUDGET.md`.
 | TODOS.md | delete checked boxes, move session narratives to the CHANGELOG, trim tasks without an anchor |
 | log with dated entries | `ctx-rotation.sh` (below), then shorten entries over 25 lines |
 | root CODEMAP.md | create zones with `ctx-init.sh --zone`, move their pitfalls and commands down, point from the "Zones" table |
-| CLAUDE.md | see "Self-improving `CLAUDE.md`" below |
+| CLAUDE.md | `references/audit-md/four-layers.md`, "Self-improving root file" |
 | a `docs/` page | split in two subjects, or move the narrative to `archives/` |
 | a zone map | split the zone in two |
 
@@ -205,15 +204,10 @@ Always `--dry-run` first. Rotation stores cold material, it does not archive fal
 the 20-line plan summary and the marks of an executed plan: `references/ARCHIVING.md`, "Cold
 history, log rotation".
 
-### Self-improving `CLAUDE.md`
-
-Bounded by its budget, never on top. A rule learned this session and true at every moment is
-added, and a line leaves. Each line passes "would removing it cause a mistake?". State goes in
-TODOS, narrative in the page, zone rule in `<zone>/CLAUDE.md` or `<zone>/AGENTS.md`.
-Beyond the budget, `references/MODE-CHECK.md`.
-
-On a large codebase, the trimming is split by zone between roles (`references/DELEGATION.md`).
-You keep the resume block and every archiving decision.
+A rule learned this session and true at every moment goes into `CLAUDE.md` and a line leaves, as
+`references/audit-md/four-layers.md` says. Beyond the budget, `references/MODE-CHECK.md`. On a
+large codebase the trimming is split by zone (`references/DELEGATION.md`), you keep the resume
+block and every archiving decision.
 
 **Observable**: `bash "$SKILL/scripts/ctx-audit.sh" --budget` returns no `[!!]`, each `[!]` has its
 move or its task.
@@ -250,7 +244,8 @@ in progress has its task, no secret in a tracked file, `CLAUDE.md` carries no st
 
 ## Phase 8. Report
 
-Plain text, never an artifact. When nothing was committed, start with the commit you propose: its
+Plain text, never an artifact. Start with the diff of `CLAUDE.md` if the session changed it, the
+first thing the operator reads, then, when nothing was committed, the commit you propose: its
 message and the explicit list of paths. Then what was done in 1 to 3 lines, then one line each for
 the pillars, `docs/` (pages added, fixed, ADRs), `archives/` (items and reason), truth
 (`ctx-truth.sh` fixes, the contradictor's false sentences), auto-memory (promoted, deleted), your
