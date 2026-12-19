@@ -3,7 +3,7 @@ name: fstack-agent
 description: "Keeps a project's context docs true and short from one session to the next, whatever its type or size, for Hermes Agent, OpenClaw and Codex. Seven modes: setup installs the convention, plan writes a sourced plan that carries its own resume, debrief wraps up the session before a context reset, brief says where we left off, check tests AGENTS.md and CLAUDE.md against the code, upgrade brings an old convention up to date, feedback drafts an issue for the maintainer. Three pillars CODEMAP.md, TODOS.md and CHANGELOG.md, plus docs/ and archives/, set by the contexte:convention block, and the agent's own memory tidied at each debrief. Triggers on: wrap up, end of session, debrief, resume, where were we, brief me, make a plan, plan this, check the AGENTS.md, the docs are bloating, TODOS is too long, archive what is stale, living docs, upgrade the convention, feedback, report a bug in fstack, session feedback, open an issue on fstack. Not for writing or editing prose, that is style-redaction."
 license: MIT
 platforms: [linux, macos, windows]
-version: 1.0.0-rc.6
+version: 1.0.0-rc.7
 author: fullya99
 metadata:
   hermes:
@@ -25,6 +25,7 @@ If it is missing: direct tone, no em dash, no semicolon, the project's prose lan
 - `docs/` only holds what is true. `archives/` absorbs the rest, with a header, and is never read as a source of truth.
 - The `contexte:convention` block (`version: 5`), in `CODEMAP.md`, declares the real paths, the profile and the thresholds.
 - In front of every line, ask: who owns this sentence?
+- A state that matters is written in the repo when it is decided, not at the end of the session.
 
 ## Choose the mode
 
@@ -36,7 +37,7 @@ the procedure from memory, and a pass measured on 2026-11-02 ran the debrief che
 | Mode | Intent | Read |
 |---|---|---|
 | setup | install the convention, the kit is missing | `references/MODE-SETUP.md` |
-| debrief | end of session, before a context reset, the docs are bloating | `references/MODE-DEBRIEF.md` |
+| debrief | end of a task, handover to a fresh session, the docs are bloating | `references/MODE-DEBRIEF.md` |
 | brief | start of session, where we left off, generic restart prompt | `references/MODE-BRIEF.md` |
 | plan | make a plan, frame an idea | `references/MODE-PLAN.md` |
 | check | `CLAUDE.md` or `AGENTS.md` too long or wrong | `references/MODE-CHECK.md` |

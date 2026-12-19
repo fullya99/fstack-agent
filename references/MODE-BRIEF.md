@@ -1,11 +1,12 @@
 # MODE-BRIEF: restart cold without paying much
 
-> **The contract**: after a context reset (`/new` in Hermes, a new session elsewhere), you give the right next step
+> **The contract**: at the start of a session or after a handover, you give the right next step
 > by reading only the resume block, the map and the last three log entries. Nothing more without a
-> reason. An expensive resume cancels the benefit of the reset.
+> reason. An expensive resume cancels the benefit of starting fresh.
 
 The operator's intent, if given, comes before deduction. Otherwise the logical follow-up is the
-"Next step" of the block.
+"Next step" of the block. Steps: 1 locate the last debrief, 2 read in order, 3 check the terrain,
+4 report.
 
 ## 1. Locate the last debrief
 
@@ -77,7 +78,7 @@ gets flagged too.
 
 Ten lines at most: where we stand, what is in progress, the next step, the pitfalls from the "To
 know before touching" heading, the inconsistencies found. Then ask whether to go with the next
-step, or with the intent given.
+step, only when no intent was given. With an intent, say what you start and start it.
 
 ## The restart prompt
 
@@ -105,7 +106,7 @@ Three rules apply to the whole prompt:
 - A copied fact carries its source and read date, `(read: TODOS.md, 2026-11-02)`. A fact that
   drives a decision gets measured in the new session instead of being believed.
 
-Above the block, one line: the target level and the instruction "paste what follows after the
-context reset".
+Above the block, one line: the target level and the instruction "paste what follows into the
+new session".
 
 **Observable**: every path and command in the prompt exists in the repo.

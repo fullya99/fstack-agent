@@ -8,6 +8,8 @@ No command: the operator asks by intent ("send feedback on fstack-agent", "repor
 "open an issue on fstack"). Input: a free note about what got in the way, optional. `draft` stops
 at the draft: propose nothing to send. You write it yourself, no sub-agent: none has seen the session.
 
+Steps: 1 gather, 2 draft, 3 filter, 4 show and ask, 5 send.
+
 ## 1. Gather
 
 Reread the session: what was run, what answered, where you had to work around. Then the header facts:
